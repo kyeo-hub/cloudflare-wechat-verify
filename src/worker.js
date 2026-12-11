@@ -1,6 +1,10 @@
 /**
  * 企业微信可信域名验证服务 - Cloudflare Workers
  * 域名: verify.kyeo.top
+ * 
+ * 支持企业微信官方验证流程：
+ * 1. 上传验证文件到 KV
+ * 2. 通过 URL 直接访问验证文件
  */
 
 export default {
@@ -39,6 +43,11 @@ export default {
         return await handleStats(env);
       }
       
+      // 企业微信验证文件上传
+      if (path === '/api/verify-file' && method === 'POST') {
+        return await handleUploadVerifyFile(request, env);
+      }
+      
       // 健康检查
       if (path === '/health') {
         return jsonResponse({ status: 'ok', timestamp: new Date().toISOString() });
@@ -49,9 +58,9 @@ export default {
         return await serveAdminPage();
       }
       
-      // 静态文件（从 public/ 目录）
-      if (path.startsWith('/static/')) {
-        return await serveStaticFile(path);
+      // 企业微信验证文件访问（如 /WW_verify_xxxxx.txt）
+      if (path.startsWith('/WW_verify_') && method === 'GET') {
+        return await serveVerifyFile(path, env);
       }
       
       // 404
@@ -252,6 +261,77 @@ async function handleStats(env) {
 }
 
 /**
+ * 上传企业微信验证文件
+ * POST /api/verify-file
+ * Body: {"filename": "WW_verify_xxxxx.txt", "content": "验证内容"}
+ */
+async function handleUploadVerifyFile(request, env) {
+  const contentType = request.headers.get('content-type');
+  
+  if (!contentType || !contentType.includes('application/json')) {
+    return jsonResponse({ error: 'Content-Type must be application/json' }, 400);
+  }
+  
+  const body = await request.json();
+  const { filename, content } = body;
+  
+  if (!filename || !content) {
+    return jsonResponse({ 
+      error: 'filename and content are required',
+      usage: 'POST /api/verify-file with {"filename": "WW_verify_xxxxx.txt", "content": "验证内容"}'
+    }, 400);
+  }
+  
+  // 验证文件名格式（企业微信验证文件通常以 WW_verify_ 开头）
+  if (!filename.startsWith('WW_verify_')) {
+    return jsonResponse({ 
+      error: 'Invalid filename format',
+      hint: '企业微信验证文件通常以 WW_verify_ 开头，如 WW_verify_abc123.txt'
+    }, 400);
+  }
+  
+  // 保存到 KV（使用 verify: 前缀避免与域名记录冲突）
+  const key = `verify:${filename}`;
+  await env.DOMAINS.put(key, content);
+  
+  console.log(`Uploaded verify file: ${filename}`);
+  
+  return jsonResponse({
+    success: true,
+    filename,
+    url: `https://verify.kyeo.top/${filename}`,
+    message: '验证文件已上传，现在可以通过 URL 访问'
+  });
+}
+
+/**
+ * 提供企业微信验证文件
+ * GET /WW_verify_xxxxx.txt
+ */
+async function serveVerifyFile(path, env) {
+  const filename = path.slice(1); // 去掉开头的 /
+  const key = `verify:${filename}`;
+  
+  const content = await env.DOMAINS.get(key);
+  
+  if (!content) {
+    return jsonResponse({ 
+      error: 'Verify file not found',
+      filename,
+      hint: '请先通过 POST /api/verify-file 上传验证文件'
+    }, 404);
+  }
+  
+  // 返回纯文本内容
+  return new Response(content, {
+    headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Access-Control-Allow-Origin': '*'
+    }
+  });
+}
+
+/**
  * 提供管理界面
  */
 async function serveAdminPage() {
@@ -309,15 +389,16 @@ async function serveAdminPage() {
       border-bottom: 2px solid #667eea;
     }
     .form-group { display: flex; gap: 10px; margin-bottom: 15px; }
-    input[type="text"] {
+    input[type="text"], textarea {
       flex: 1;
       padding: 12px;
       border: 2px solid #e1e4e8;
       border-radius: 6px;
       font-size: 14px;
       transition: border-color 0.3s;
+      font-family: inherit;
     }
-    input[type="text"]:focus { outline: none; border-color: #667eea; }
+    input[type="text"]:focus, textarea:focus { outline: none; border-color: #667eea; }
     button {
       padding: 12px 24px;
       background: #667eea;
@@ -367,6 +448,15 @@ async function serveAdminPage() {
     .alert.success { background: #c6f6d5; color: #22543d; border: 1px solid #9ae6b4; }
     .alert.error { background: #fed7d7; color: #742a2a; border: 1px solid #fc8181; }
     .empty-state { text-align: center; padding: 40px; color: #999; }
+    .file-upload {
+      background: #f0f4ff;
+      padding: 20px;
+      border-radius: 8px;
+      margin-top: 15px;
+    }
+    .file-upload h3 { color: #333; margin-bottom: 15px; font-size: 16px; }
+    .file-upload .form-group { margin-bottom: 10px; }
+    .file-upload label { display: block; margin-bottom: 5px; color: #666; font-size: 13px; }
   </style>
 </head>
 <body>
@@ -401,6 +491,27 @@ async function serveAdminPage() {
           <button onclick="generateToken()">生成验证令牌</button>
         </div>
         <div id="token-result"></div>
+      </div>
+
+      <div class="section">
+        <h2>📄 上传企业微信验证文件</h2>
+        <div class="file-upload">
+          <h3>企业微信会下载一个 txt 文件（如 WW_verify_xxxxx.txt），上传此文件内容即可</h3>
+          <div class="form-group">
+            <div style="flex: 1;">
+              <label>文件名（从企业微信下载的文件名）</label>
+              <input type="text" id="filename-input" placeholder="WW_verify_abc123.txt">
+            </div>
+          </div>
+          <div class="form-group">
+            <div style="flex: 1;">
+              <label>文件内容（从企业微信下载的文件内容）</label>
+              <textarea id="content-input" rows="4" placeholder="粘贴企业微信验证文件的内容..."></textarea>
+            </div>
+          </div>
+          <button onclick="uploadVerifyFile()">上传验证文件</button>
+          <div id="upload-result"></div>
+        </div>
       </div>
 
       <div class="section">
@@ -521,6 +632,47 @@ async function serveAdminPage() {
       }
     }
 
+    async function uploadVerifyFile() {
+      const filename = document.getElementById('filename-input').value.trim();
+      const content = document.getElementById('content-input').value.trim();
+      
+      if (!filename || !content) {
+        showAlert('请填写文件名和内容', 'error');
+        return;
+      }
+
+      try {
+        const res = await fetch(\`\${API_BASE}/verify-file\`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filename, content })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || '上传失败');
+        }
+
+        const resultEl = document.getElementById('upload-result');
+        resultEl.innerHTML = \`
+          <div style="background: #c6f6d5; padding: 15px; border-radius: 6px; margin-top: 15px;">
+            <strong>✅ 验证文件已上传</strong>
+            <p style="margin-top: 10px; color: #333; font-size: 13px;">
+              文件 URL: <a href="\${data.url}" target="_blank">\${data.url}</a><br>
+              现在可以在企业微信后台点击"验证"按钮完成配置
+            </p>
+          </div>
+        \`;
+
+        document.getElementById('filename-input').value = '';
+        document.getElementById('content-input').value = '';
+        showAlert('验证文件上传成功！');
+      } catch (err) {
+        showAlert(err.message, 'error');
+      }
+    }
+
     async function deleteDomain(domain) {
       if (!confirm(\`确定要删除域名 \${domain} 吗？\`)) {
         return;
@@ -560,14 +712,6 @@ async function serveAdminPage() {
   return new Response(html, {
     headers: { 'Content-Type': 'text/html; charset=utf-8' }
   });
-}
-
-/**
- * 提供静态文件
- */
-async function serveStaticFile(path) {
-  // 这里可以扩展为从 KV 或 R2 读取静态文件
-  return jsonResponse({ error: 'Static file serving not implemented' }, 501);
 }
 
 /**
