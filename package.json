@@ -1,0 +1,17 @@
+{
+  "name": "cloudflare-wechat-verify",
+  "version": "1.0.0",
+  "description": "企业微信可信域名验证服务 - Cloudflare Workers 版",
+  "main": "src/worker.js",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler publish",
+    "tail": "wrangler tail"
+  },
+  "keywords": ["cloudflare-workers", "wechat-work", "domain-verify"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "wrangler": "^3.0.0"
+  }
+}
