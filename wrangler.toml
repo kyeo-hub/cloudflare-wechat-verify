@@ -7,9 +7,9 @@ routes = [
   { pattern = "verify.kyeo.top/*", zone_name = "kyeo.top" }
 ]
 
-# KV 命名空间绑定（部署前需要创建）
+# KV 命名空间绑定
 kv_namespaces = [
-  { binding = "DOMAINS", id = "YOUR_KV_NAMESPACE_ID" }
+  { binding = "DOMAINS", id = "0491fdd25fe447f5a058e9cc59b33e23" }
 ]
 
 # 环境变量
