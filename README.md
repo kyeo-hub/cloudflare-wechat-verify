@@ -16,7 +16,7 @@
 
 ### 前置要求
 
-- Cloudflare 账号（已托管 kkye.top 域名）
+- Cloudflare 账号（已托管 kyeo.top 域名）
 - Node.js 16+ 和 npm
 - Wrangler CLI（Cloudflare 官方 CLI）
 
@@ -73,7 +73,7 @@ compatibility_date = "2023-12-01"
 
 # 自定义域名路由
 routes = [
-  { pattern = "verify.kkye.top/*", zone_name = "kyeo.top" }
+  { pattern = "verify.kyeo.top/*", zone_name = "kyeo.top" }
 ]
 
 # KV 命名空间绑定
@@ -83,7 +83,7 @@ kv_namespaces = [
 
 # 环境变量
 [vars]
-DOMAIN = "verify.kkye.top"
+DOMAIN = "verify.kyeo.top"
 ENVIRONMENT = "production"
 ```
 
@@ -91,7 +91,7 @@ ENVIRONMENT = "production"
 
 在 Cloudflare Dashboard 或 wrangler.toml 中配置：
 
-- `DOMAIN`: 服务域名（verify.kkye.top）
+- `DOMAIN`: 服务域名（verify.kyeo.top）
 - `ENVIRONMENT`: 环境（production/development）
 
 ## 📡 API 文档
@@ -168,7 +168,7 @@ GET /health
 
 ### 1. 生成验证令牌
 
-访问管理界面: `https://verify.kkye.top/admin`
+访问管理界面: `https://verify.kyeo.top/admin`
 
 1. 输入企业应用域名（如 `app.yourcompany.com`）
 2. 点击"生成验证令牌"
@@ -198,7 +198,7 @@ echo "你的token内容" > WW_verify_xxxxx.txt
 
 ## 📊 管理界面
 
-访问 `https://verify.kkye.top/admin` 功能：
+访问 `https://verify.kyeo.top/admin` 功能：
 
 - 📈 统计面板：总域名数、已验证、待验证
 - ➕ 添加域名：输入域名，生成验证令牌
@@ -286,7 +286,7 @@ wrangler kv:namespace delete --namespace-id YOUR_KV_ID
 ### 域名配置问题
 
 1. 检查 Cloudflare Dashboard 中的 DNS 设置
-2. 确认 `verify.kkye.top` 已添加到 Worker 路由
+2. 确认 `verify.kyeo.top` 已添加到 Worker 路由
 3. 等待 DNS 生效（几分钟到几小时）
 
 ### 查看日志
@@ -413,11 +413,11 @@ MIT License
 
 - **问题反馈**: [GitHub Issues]
 - **文档**: [项目 Wiki]
-- **邮箱**: support@kkye.top
+- **邮箱**: support@kyeo.top
 
 ---
 
-**域名**: verify.kkye.top  
+**域名**: verify.kyeo.top  
 **平台**: Cloudflare Workers  
 **维护者**: KKY Team  
 **最后更新**: 2026-12-11

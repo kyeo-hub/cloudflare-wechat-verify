@@ -4,7 +4,7 @@
 
 ### 前置条件
 
-- ✅ Cloudflare 账号（已托管 kkye.top）
+- ✅ Cloudflare 账号（已托管 kyeo.top）
 - ✅ Node.js 16+
 - ✅ Git
 
@@ -42,22 +42,22 @@ wrangler kv:namespace create DOMAINS
 wrangler publish
 
 # 6. 配置域名
-# 在 Cloudflare Dashboard 添加 verify.kkye.top 路由
+# 在 Cloudflare Dashboard 添加 verify.kyeo.top 路由
 ```
 
 ### 验证部署
 
 ```bash
 # 测试健康检查
-curl https://verify.kkye.top/health
+curl https://verify.kyeo.top/health
 
 # 测试 API
-curl -X POST https://verify.kkye.top/api/generate \
+curl -X POST https://verify.kyeo.top/api/generate \
   -H "Content-Type: application/json" \
   -d '{"domain":"test.example.com"}'
 
 # 访问管理界面
-open https://verify.kkye.top/admin
+open https://verify.kyeo.top/admin
 ```
 
 ## 本地开发
@@ -90,7 +90,7 @@ wrangler whoami
 
 ### 1. 生成验证令牌
 
-访问 https://verify.kkye.top/admin
+访问 https://verify.kyeo.top/admin
 
 1. 输入域名（如 `app.yourcompany.com`）
 2. 点击"生成验证令牌"
@@ -144,7 +144,7 @@ wrangler kv:key list --namespace-id YOUR_KV_ID
 ### 域名配置问题
 
 1. 检查 Cloudflare Dashboard 中的 DNS 设置
-2. 确认 `verify.kkye.top` 已添加到 Worker 路由
+2. 确认 `verify.kyeo.top` 已添加到 Worker 路由
 3. 等待 DNS 生效（几分钟到几小时）
 
 ### 查看日志
@@ -186,6 +186,6 @@ wrangler tail
 
 ---
 
-**域名**: verify.kkye.top  
+**域名**: verify.kyeo.top  
 **平台**: Cloudflare Workers  
 **版本**: 1.0.0

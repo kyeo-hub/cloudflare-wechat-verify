@@ -3,7 +3,7 @@
 ## 前置要求
 
 1. **Cloudflare 账号**
-   - 已托管 kkye.top 域名
+   - 已托管 kyeo.top 域名
    - 有权限管理 Workers 和 KV
 
 2. **本地环境**
@@ -101,7 +101,7 @@ wrangler publish
 
 ```toml
 routes = [
-  { pattern = "verify.kkye.top/*", zone_name = "kyeo.top" }
+  { pattern = "verify.kyeo.top/*", zone_name = "kyeo.top" }
 ]
 ```
 
@@ -117,14 +117,14 @@ wrangler publish
 3. 找到 `wechat-work-verify`
 4. 点击 Settings → Triggers
 5. 添加自定义域名：
-   - Domain: `verify.kkye.top`
+   - Domain: `verify.kyeo.top`
    - Zone: `kyeo.top`
 
 ### 9. 验证 DNS 配置
 
 ```bash
 # 检查 DNS 记录
-dig verify.kkye.top
+dig verify.kyeo.top
 
 # 或使用在线工具
 # https://dnschecker.org
@@ -138,18 +138,18 @@ dig verify.kkye.top
 
 ```bash
 # 测试健康检查
-curl https://verify.kkye.top/health
+curl https://verify.kyeo.top/health
 
 # 测试生成令牌
-curl -X POST https://verify.kkye.top/api/generate \
+curl -X POST https://verify.kyeo.top/api/generate \
   -H "Content-Type: application/json" \
   -d '{"domain":"test.example.com"}'
 
 # 测试列出域名
-curl https://verify.kkye.top/api/list
+curl https://verify.kyeo.top/api/list
 
 # 访问管理界面
-open https://verify.kkye.top/admin
+open https://verify.kyeo.top/admin
 ```
 
 ## GitHub Actions 自动部署
@@ -166,14 +166,14 @@ open https://verify.kkye.top/admin
    - Workers Routes: Edit
    - Zone Workers: Edit
    - KV Store: Edit
-7. 选择账户资源：包含 kkye.top
+7. 选择账户资源：包含 kyeo.top
 8. 点击 Continue → Create Token
 9. **复制 Token（只显示一次）**
 
 ### 2. 获取 Account ID
 
 1. 登录 https://dash.cloudflare.com
-2. 选择 kkye.top 域名
+2. 选择 kyeo.top 域名
 3. 右侧栏找到 Account ID
 4. 复制 Account ID
 
@@ -246,7 +246,7 @@ git push origin main
 wrangler tail
 
 # 按域名过滤
-wrangler tail --filter="verify.kkye.top"
+wrangler tail --filter="verify.kyeo.top"
 ```
 
 ### 查看 KV 数据
@@ -320,7 +320,7 @@ wrangler kv:namespace create DOMAINS
 
 ```bash
 # 检查 DNS 记录
-dig verify.kkye.top
+dig verify.kyeo.top
 
 # 检查 Worker 路由
 # Cloudflare Dashboard → Workers → wechat-work-verify → Triggers
@@ -403,7 +403,7 @@ async function handleList(env) {
 // 缓存统计信息
 async function handleStats(env, ctx) {
   const cache = caches.default;
-  const cacheKey = new Request('https://verify.kkye.top/cache/stats');
+  const cacheKey = new Request('https://verify.kyeo.top/cache/stats');
   
   let response = await cache.match(cacheKey);
   if (response) return response;
@@ -511,4 +511,4 @@ done < backup/*.json
 
 ---
 
-**部署完成！** 访问 https://verify.kkye.top/admin 开始使用。
+**部署完成！** 访问 https://verify.kyeo.top/admin 开始使用。

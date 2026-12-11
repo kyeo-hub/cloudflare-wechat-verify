@@ -92,22 +92,22 @@ wrangler kv:namespace create DOMAINS
 wrangler publish
 
 # 6. 配置域名
-# 在 Cloudflare Dashboard 添加 verify.kkye.top 路由
+# 在 Cloudflare Dashboard 添加 verify.kyeo.top 路由
 ```
 
 ### 验证部署
 
 ```bash
 # 测试健康检查
-curl https://verify.kkye.top/health
+curl https://verify.kyeo.top/health
 
 # 测试 API
-curl -X POST https://verify.kkye.top/api/generate \
+curl -X POST https://verify.kyeo.top/api/generate \
   -H "Content-Type: application/json" \
   -d '{"domain":"test.example.com"}'
 
 # 访问管理界面
-open https://verify.kkye.top/admin
+open https://verify.kyeo.top/admin
 ```
 
 ## 💰 成本分析
@@ -133,7 +133,7 @@ open https://verify.kkye.top/admin
 ## 🎯 企业微信集成流程
 
 ### 步骤 1: 生成验证令牌
-1. 访问 `https://verify.kkye.top/admin`
+1. 访问 `https://verify.kyeo.top/admin`
 2. 输入企业应用域名（如 `app.yourcompany.com`）
 3. 点击"生成验证令牌"
 4. 复制生成的 Token
@@ -223,7 +223,7 @@ A: 检查 wrangler 版本，重新登录 `wrangler login`，查看详细错误 `
 A: 列出所有 KV 命名空间 `wrangler kv:namespace list`，检查绑定配置
 
 ### Q: 域名配置问题？
-A: 检查 Cloudflare Dashboard 中的 DNS 设置，确认 `verify.kkye.top` 已添加到 Worker 路由
+A: 检查 Cloudflare Dashboard 中的 DNS 设置，确认 `verify.kyeo.top` 已添加到 Worker 路由
 
 ### Q: 如何查看日志？
 A: 实时日志 `wrangler tail`，历史日志在 Cloudflare Dashboard → Workers → Logs
@@ -311,7 +311,7 @@ wrangler publish
 
 ---
 
-**项目域名**: verify.kkye.top  
+**项目域名**: verify.kyeo.top  
 **平台**: Cloudflare Workers  
 **版本**: 1.0.0  
 **创建日期**: 2026-12-11  

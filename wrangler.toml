@@ -4,7 +4,7 @@ compatibility_date = "2023-12-01"
 
 # 自定义域名路由
 routes = [
-  { pattern = "verify.kkye.top/*", zone_name = "kyeo.top" }
+  { pattern = "verify.kyeo.top/*", zone_name = "kyeo.top" }
 ]
 
 # KV 命名空间绑定（部署前需要创建）
@@ -14,13 +14,13 @@ kv_namespaces = [
 
 # 环境变量
 [vars]
-DOMAIN = "verify.kkye.top"
+DOMAIN = "verify.kyeo.top"
 ENVIRONMENT = "production"
 
 # 开发配置
 [env.development]
 name = "wechat-work-verify-dev"
 routes = [
-  { pattern = "verify-dev.kkye.top/*", zone_name = "kyeo.top" }
+  { pattern = "verify-dev.kyeo.top/*", zone_name = "kyeo.top" }
 ]
-vars = { DOMAIN = "verify-dev.kkye.top", ENVIRONMENT = "development" }
+vars = { DOMAIN = "verify-dev.kyeo.top", ENVIRONMENT = "development" }

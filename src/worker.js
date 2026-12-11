@@ -1,6 +1,6 @@
 /**
  * 企业微信可信域名验证服务 - Cloudflare Workers
- * 域名: verify.kkye.top
+ * 域名: verify.kyeo.top
  */
 
 export default {
@@ -88,7 +88,7 @@ async function handleGenerate(request, env) {
   if (!isValidDomain(domain)) {
     return jsonResponse({ 
       error: 'Invalid domain format',
-      example: 'verify.kkye.top'
+      example: 'verify.kyeo.top'
     }, 400);
   }
   
@@ -373,7 +373,7 @@ async function serveAdminPage() {
   <div class="container">
     <div class="header">
       <h1>🔐 企业微信可信域名管理</h1>
-      <p>域名: verify.kkye.top | 用于企业微信应用的可信域名验证</p>
+      <p>域名: verify.kyeo.top | 用于企业微信应用的可信域名验证</p>
     </div>
 
     <div class="stats" id="stats">
